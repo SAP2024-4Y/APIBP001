@@ -22,7 +22,20 @@ public class AuthController {
     private final JwtUtil jwtUtil;
 
     @PostMapping("/token")
-    @Operation(summary = "Obtain a JWT token")
+    @Operation(
+        summary = "Obtain a JWT token",
+        description = """
+            Authenticates with username and password and returns a signed JWT.
+
+            Use the returned `token` value as a Bearer token in the `Authorization` header for all other requests:
+            ```
+            Authorization: Bearer <token>
+            ```
+            Tokens are valid for **24 hours** (`expiresIn` is in milliseconds).
+
+            **Demo credentials:** `demo` / `demo-password`
+            """
+    )
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));

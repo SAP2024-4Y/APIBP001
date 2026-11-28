@@ -20,7 +20,22 @@ public class StudentController {
     private final StudentService studentService;
 
     @GetMapping
-    @Operation(summary = "List students with cursor pagination")
+    @Operation(
+        summary = "List students with cursor pagination",
+        description = """
+            Returns a paginated list of all students.
+
+            Uses **cursor-based pagination** — pass the `nextCursor` from the previous response as `after` to get the next page.
+            Omit `after` to start from the beginning.
+
+            | Parameter | Type   | Default | Max | Description |
+            |-----------|--------|---------|-----|-------------|
+            | `after`   | string | —       | —   | Opaque cursor from previous response |
+            | `limit`   | int    | 20      | 100 | Number of records to return |
+
+            When `nextCursor` is absent in the response, you have reached the last page.
+            """
+    )
     public ResponseEntity<PageResponse<StudentDto>> listStudents(
             @RequestParam(required = false) String after,
             @RequestParam(defaultValue = "20") int limit) {
@@ -28,13 +43,31 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a student by ID")
+    @Operation(
+        summary = "Get a student by ID",
+        description = """
+            Retrieves the full record for a single student by their numeric ID.
+
+            Returns `404 Not Found` if no student exists with the given ID.
+            """
+    )
     public ResponseEntity<StudentDto> getStudent(@PathVariable Long id) {
         return ResponseEntity.ok(studentService.getStudent(id));
     }
 
     @PostMapping
-    @Operation(summary = "Create a new student")
+    @Operation(
+        summary = "Create a new student",
+        description = """
+            Creates a new student record and returns the persisted entity with its generated `id`.
+
+            **Required fields:** `firstName`, `lastName`, `email`
+
+            **Optional fields:** `status` (default: `ACTIVE`), `major`, `enrollmentYear`
+
+            Returns `400 Bad Request` if required fields are missing or validation fails.
+            """
+    )
     public ResponseEntity<StudentDto> createStudent(@RequestBody StudentDto dto) {
         return ResponseEntity.status(201).body(studentService.createStudent(dto));
     }

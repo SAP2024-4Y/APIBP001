@@ -21,19 +21,45 @@ public class FacultyController {
     private final FacultyService facultyService;
 
     @GetMapping
-    @Operation(summary = "List all faculty members")
+    @Operation(
+        summary = "List all faculty members",
+        description = """
+            Returns a full (non-paginated) list of all faculty members.
+
+            Each record includes department and academic title information.
+            Use `GET /faculty/{id}` to fetch a single member's details.
+            """
+    )
     public ResponseEntity<List<FacultyDto>> listFaculty() {
         return ResponseEntity.ok(facultyService.getAllFaculty());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a faculty member by ID")
+    @Operation(
+        summary = "Get a faculty member by ID",
+        description = """
+            Retrieves the full record for a single faculty member by their numeric ID.
+
+            Returns `404 Not Found` if no faculty member exists with the given ID.
+            """
+    )
     public ResponseEntity<FacultyDto> getFaculty(@PathVariable Long id) {
         return ResponseEntity.ok(facultyService.getFaculty(id));
     }
 
     @PostMapping
-    @Operation(summary = "Create a new faculty member")
+    @Operation(
+        summary = "Create a new faculty member",
+        description = """
+            Creates a new faculty member and returns the persisted entity with its generated `id`.
+
+            **Required fields:** `firstName`, `lastName`, `email`, `department`
+
+            **Optional fields:** `title` (e.g. `Professor`, `Associate Professor`), `status` (default: `ACTIVE`)
+
+            Returns `400 Bad Request` if required fields are missing or validation fails.
+            """
+    )
     public ResponseEntity<FacultyDto> createFaculty(@RequestBody FacultyDto dto) {
         return ResponseEntity.status(201).body(facultyService.createFaculty(dto));
     }

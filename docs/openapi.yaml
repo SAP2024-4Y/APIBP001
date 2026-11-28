@@ -1,7 +1,46 @@
 openapi: 3.0.3
 info:
   title: University Management API
-  description: Production-grade REST API for university management (APIBP001)
+  description: |
+    Production-grade REST API for university management (APIBP001).
+
+    ## Authentication
+    All endpoints (except `POST /auth/token`) require a **Bearer JWT token**.
+
+    **Step 1 — Obtain a token:**
+    ```
+    POST /api/v1/auth/token
+    { "username": "demo", "password": "demo-password" }
+    ```
+
+    **Step 2 — Authorize:** Click the **Authorize** button, paste the token value (without `Bearer `), and click *Authorize*.
+
+    ---
+
+    ## Rate Limiting
+    100 requests per minute per IP. Exceeding the limit returns `429 Too Many Requests`.
+
+    ---
+
+    ## Pagination
+    List endpoints use cursor-based pagination via `after` (cursor) and `limit` (default 20, max 100) query parameters.
+    The response includes a `nextCursor` field to fetch the next page.
+
+    ---
+
+    ## Error Envelope
+    ```json
+    { "status": 404, "error": "Not Found", "message": "...", "path": "...", "timestamp": "..." }
+    ```
+
+    | Status | Meaning |
+    |--------|---------|
+    | 400 | Validation error |
+    | 401 | Missing or invalid JWT |
+    | 404 | Resource not found |
+    | 409 | Conflict |
+    | 429 | Rate limit exceeded |
+    | 500 | Internal server error |
   version: 1.0.0
 servers:
   - url: http://localhost:8080/api/v1
@@ -31,6 +70,16 @@ paths:
     post:
       tags: [Authentication]
       summary: Obtain a JWT token
+      description: |
+        Authenticates with username and password and returns a signed JWT.
+
+        Use the returned `token` value as a Bearer token in the `Authorization` header for all other requests:
+        ```
+        Authorization: Bearer <token>
+        ```
+        Tokens are valid for **24 hours** (`expiresIn` is in milliseconds).
+
+        **Demo credentials:** `demo` / `demo-password`
       security: []
       requestBody:
         required: true
@@ -57,6 +106,11 @@ paths:
     get:
       tags: [Students]
       summary: List students (cursor pagination)
+      description: |
+        Returns a paginated list of all students.
+
+        Uses cursor-based pagination — pass the `nextCursor` from the previous response as `after` to get the next page.
+        Omit `after` to start from the beginning. When `nextCursor` is absent in the response, you have reached the last page.
       parameters:
         - name: after
           in: query
@@ -70,6 +124,12 @@ paths:
     post:
       tags: [Students]
       summary: Create a student
+      description: |
+        Creates a new student record and returns the persisted entity with its generated `id`.
+
+        **Required fields:** `firstName`, `lastName`, `email`
+
+        **Optional fields:** `status` (default: `ACTIVE`), `major`, `enrollmentYear`
       responses:
         '201':
           description: Created
@@ -78,6 +138,10 @@ paths:
     get:
       tags: [Students]
       summary: Get student by ID
+      description: |
+        Retrieves the full record for a single student by their numeric ID.
+
+        Returns `404 Not Found` if no student exists with the given ID.
       parameters:
         - name: id
           in: path
@@ -91,6 +155,11 @@ paths:
     get:
       tags: [Courses]
       summary: List courses (cursor pagination)
+      description: |
+        Returns a paginated list of all courses.
+
+        Uses cursor-based pagination — pass the `nextCursor` from the previous response as `after` to get the next page.
+        Each course includes `instructorName` (denormalized) alongside the `instructorId` foreign key.
       parameters:
         - name: after
           in: query
@@ -103,6 +172,12 @@ paths:
     post:
       tags: [Courses]
       summary: Create a course
+      description: |
+        Creates a new course and returns the persisted entity with its generated `id`.
+
+        **Required fields:** `code`, `title`, `credits`
+
+        **Optional fields:** `description`, `category`, `status` (default: `ACTIVE`), `price`, `instructorId`
       responses:
         '201': { description: Created }
 
@@ -110,11 +185,21 @@ paths:
     get:
       tags: [Faculty]
       summary: List all faculty
+      description: |
+        Returns a full (non-paginated) list of all faculty members.
+
+        Each record includes department and academic title information.
       responses:
         '200': { description: List of faculty }
     post:
       tags: [Faculty]
       summary: Create faculty member
+      description: |
+        Creates a new faculty member and returns the persisted entity with its generated `id`.
+
+        **Required fields:** `firstName`, `lastName`, `email`, `department`
+
+        **Optional fields:** `title` (e.g. `Professor`, `Associate Professor`), `status` (default: `ACTIVE`)
       responses:
         '201': { description: Created }
 
@@ -122,6 +207,11 @@ paths:
     get:
       tags: [Locations]
       summary: List campus locations
+      description: |
+        Returns a full (non-paginated) list of all campus locations.
+
+        Each record includes the location type (e.g. `CLASSROOM`, `LAB`, `AUDITORIUM`),
+        building/room details, seating capacity, and GPS coordinates.
       responses:
         '200': { description: List of locations }
 
@@ -129,6 +219,14 @@ paths:
     get:
       tags: [Locations]
       summary: Nearby locations (GeoJSON)
+      description: |
+        Returns all campus locations within `radius_km` kilometres of the given GPS coordinate,
+        as a **GeoJSON FeatureCollection**.
+
+        Each feature's `properties` mirrors the `CampusLocation` fields and includes a
+        `distanceKm` value. Features are ordered by ascending distance.
+
+        **Example:** `/api/v1/locations/nearby?latitude=40.7128&longitude=-74.0060&radius_km=0.5`
       parameters:
         - name: latitude
           in: query
@@ -149,6 +247,11 @@ paths:
     get:
       tags: [Schedules]
       summary: List schedules, optionally filtered by ISO 8601 window
+      description: |
+        Returns all course schedules, optionally filtered to a time window.
+
+        Both `start` and `end` are ISO 8601 date-time strings (e.g. `2024-09-01T00:00:00`).
+        Omit both to return all schedules. Each schedule includes denormalized `courseTitle` and `locationName`.
       parameters:
         - name: start
           in: query
@@ -161,6 +264,14 @@ paths:
     post:
       tags: [Schedules]
       summary: Create a schedule
+      description: |
+        Creates a new course schedule and returns the persisted entity with its generated `id`.
+
+        **Required fields:** `courseId`, `locationId`, `startTime`, `endTime`
+
+        **Optional fields:** `recurrenceRule` (iCal RRULE, e.g. `FREQ=WEEKLY;BYDAY=MO,WE`), `status` (default: `SCHEDULED`)
+
+        Returns `409 Conflict` if the specified location is already booked for any part of the requested time window.
       responses:
         '201': { description: Created }
         '409': { description: Conflict }
@@ -169,6 +280,10 @@ paths:
     get:
       tags: [Schedules]
       summary: Get schedule by ID
+      description: |
+        Retrieves the full record for a single course schedule by its numeric ID.
+
+        Returns `404 Not Found` if no schedule exists with the given ID.
       parameters:
         - name: id
           in: path
@@ -180,6 +295,15 @@ paths:
     put:
       tags: [Schedules]
       summary: Update schedule
+      description: |
+        Replaces all fields of an existing schedule with the provided values (full update).
+
+        Partial updates are not supported — omitted fields will be treated as `null`.
+
+        Returns `404 Not Found` if no schedule exists with the given ID.
+
+        Returns `409 Conflict` if the new time window overlaps with another booking at the same location
+        (excluding the schedule being updated).
       parameters:
         - name: id
           in: path
