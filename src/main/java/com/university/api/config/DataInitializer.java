@@ -136,7 +136,7 @@ public class DataInitializer implements CommandLineRunner {
         CourseSchedule s = new CourseSchedule();
         s.setCourse(course); s.setLocation(location);
         s.setStartTime(start); s.setEndTime(end);
-        s.setRecurrenceRule(recurrence); s.setStatus(status);
+        s.setStatus(com.university.api.model.ScheduleStatus.valueOf(status));
         return s;
     }
 }

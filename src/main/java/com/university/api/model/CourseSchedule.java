@@ -30,6 +30,6 @@ public class CourseSchedule {
     @Column(nullable = false)
     private LocalDateTime endTime;
 
-    private String recurrenceRule;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private ScheduleStatus status;
 }

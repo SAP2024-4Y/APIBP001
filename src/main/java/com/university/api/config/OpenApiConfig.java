@@ -78,14 +78,14 @@ public class OpenApiConfig {
             ---
 
             ### Available Resources
-            | Resource | Base Path |
-            |----------|-----------|
-            | Authentication | `/api/v1/auth` |
-            | Students | `/api/v1/students` |
-            | Courses | `/api/v1/courses` |
-            | Faculty | `/api/v1/faculty` |
-            | Schedules | `/api/v1/schedules` |
-            | Campus Locations | `/api/v1/locations` |
+            | Resource | Base Path | Description |
+            |----------|-----------|-------------|
+            | Authentication | `/api/v1/auth` | Obtain a JWT token using demo credentials |
+            | Students | `/api/v1/students` | Enrolment records — personal details, major, status; cursor-paginated |
+            | Courses | `/api/v1/courses` | Course catalogue — credits, pricing, instructor assignment; cursor-paginated |
+            | Faculty | `/api/v1/faculty` | Instructors who can be assigned to courses — department and academic title |
+            | Schedules | `/api/v1/schedules` | Book courses into rooms with automatic room and instructor conflict detection |
+            | Campus Locations | `/api/v1/locations` | Classrooms, labs, and auditoriums with GPS coordinates and proximity search |
 
             ---
 

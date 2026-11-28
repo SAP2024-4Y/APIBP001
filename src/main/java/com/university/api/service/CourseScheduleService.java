@@ -5,6 +5,7 @@ import com.university.api.exception.ConflictException;
 import com.university.api.model.CampusLocation;
 import com.university.api.model.Course;
 import com.university.api.model.CourseSchedule;
+import com.university.api.model.ScheduleStatus;
 import com.university.api.repository.CampusLocationRepository;
 import com.university.api.repository.CourseRepository;
 import com.university.api.repository.CourseScheduleRepository;
@@ -51,8 +52,7 @@ public class CourseScheduleService {
         schedule.setLocation(location);
         schedule.setStartTime(dto.getStartTime());
         schedule.setEndTime(dto.getEndTime());
-        schedule.setRecurrenceRule(dto.getRecurrenceRule());
-        schedule.setStatus(dto.getStatus() != null ? dto.getStatus() : "SCHEDULED");
+        schedule.setStatus(dto.getStatus() != null ? dto.getStatus() : ScheduleStatus.SCHEDULED);
         return toDto(scheduleRepository.save(schedule));
     }
 
@@ -76,7 +76,6 @@ public class CourseScheduleService {
         existing.setLocation(location);
         existing.setStartTime(start);
         existing.setEndTime(end);
-        if (dto.getRecurrenceRule() != null) existing.setRecurrenceRule(dto.getRecurrenceRule());
         if (dto.getStatus() != null) existing.setStatus(dto.getStatus());
         return toDto(scheduleRepository.save(existing));
     }
@@ -100,8 +99,7 @@ public class CourseScheduleService {
         existing.setLocation(location);
         existing.setStartTime(start);
         existing.setEndTime(end);
-        if (dto.getRecurrenceRule() != null) existing.setRecurrenceRule(dto.getRecurrenceRule());
-        if (dto.getStatus() != null)         existing.setStatus(dto.getStatus());
+        if (dto.getStatus() != null) existing.setStatus(dto.getStatus());
         return toDto(scheduleRepository.save(existing));
     }
 
@@ -142,7 +140,6 @@ public class CourseScheduleService {
                 .locationName(s.getLocation() != null ? s.getLocation().getName() : null)
                 .startTime(s.getStartTime())
                 .endTime(s.getEndTime())
-                .recurrenceRule(s.getRecurrenceRule())
                 .status(s.getStatus())
                 .build();
     }

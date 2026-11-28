@@ -5,11 +5,11 @@ import com.university.api.dto.PageResponse;
 import com.university.api.model.Course;
 import com.university.api.repository.CourseRepository;
 import com.university.api.repository.FacultyRepository;
+import com.university.api.util.CursorUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,20 +19,21 @@ public class CourseService {
 
     private final CourseRepository courseRepository;
     private final FacultyRepository facultyRepository;
+    private final CursorUtil cursorUtil;
 
     public PageResponse<CourseDto> getCourses(String after, int limit) {
         List<Course> courses;
         if (after == null || after.isBlank()) {
             courses = courseRepository.findFirstPage(PageRequest.of(0, limit + 1));
         } else {
-            long afterId = decodeCursor(after);
+            long afterId = cursorUtil.decode(after);
             courses = courseRepository.findPageAfter(afterId, PageRequest.of(0, limit + 1));
         }
 
         boolean hasMore = courses.size() > limit;
         if (hasMore) courses = courses.subList(0, limit);
 
-        String nextCursor = hasMore ? encodeCursor(courses.get(courses.size() - 1).getId()) : null;
+        String nextCursor = hasMore ? cursorUtil.encode(courses.get(courses.size() - 1).getId()) : null;
 
         return PageResponse.<CourseDto>builder()
                 .data(courses.stream().map(this::toDto).collect(Collectors.toList()))
@@ -119,14 +120,5 @@ public class CourseService {
                 .instructorName(c.getInstructor() != null
                         ? c.getInstructor().getFirstName() + " " + c.getInstructor().getLastName() : null)
                 .build();
-    }
-
-    private String encodeCursor(Long id) {
-        return Base64.getUrlEncoder().encodeToString(("id:" + id).getBytes());
-    }
-
-    private long decodeCursor(String cursor) {
-        String decoded = new String(Base64.getUrlDecoder().decode(cursor));
-        return Long.parseLong(decoded.split(":")[1]);
     }
 }

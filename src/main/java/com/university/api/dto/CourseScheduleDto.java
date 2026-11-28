@@ -1,5 +1,6 @@
 package com.university.api.dto;
 
+import com.university.api.model.ScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,9 +37,6 @@ public class CourseScheduleDto {
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "2027-03-10T11:00:00")
     private LocalDateTime endTime;
 
-    @Schema(description = "iCal RRULE string", example = "FREQ=WEEKLY;BYDAY=MO")
-    private String recurrenceRule;
-
     @Schema(description = "SCHEDULED, CANCELLED, or COMPLETED", example = "SCHEDULED")
-    private String status;
+    private ScheduleStatus status;
 }

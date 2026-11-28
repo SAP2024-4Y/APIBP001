@@ -4,11 +4,11 @@ import com.university.api.dto.PageResponse;
 import com.university.api.dto.StudentDto;
 import com.university.api.model.Student;
 import com.university.api.repository.StudentRepository;
+import com.university.api.util.CursorUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,20 +17,21 @@ import java.util.stream.Collectors;
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final CursorUtil cursorUtil;
 
     public PageResponse<StudentDto> getStudents(String after, int limit) {
         List<Student> students;
         if (after == null || after.isBlank()) {
             students = studentRepository.findFirstPage(PageRequest.of(0, limit + 1));
         } else {
-            long afterId = decodeCursor(after);
+            long afterId = cursorUtil.decode(after);
             students = studentRepository.findPageAfter(afterId, PageRequest.of(0, limit + 1));
         }
 
         boolean hasMore = students.size() > limit;
         if (hasMore) students = students.subList(0, limit);
 
-        String nextCursor = hasMore ? encodeCursor(students.get(students.size() - 1).getId()) : null;
+        String nextCursor = hasMore ? cursorUtil.encode(students.get(students.size() - 1).getId()) : null;
 
         return PageResponse.<StudentDto>builder()
                 .data(students.stream().map(this::toDto).collect(Collectors.toList()))
@@ -101,14 +102,5 @@ public class StudentService {
                 .major(s.getMajor())
                 .enrollmentYear(s.getEnrollmentYear())
                 .build();
-    }
-
-    private String encodeCursor(Long id) {
-        return Base64.getUrlEncoder().encodeToString(("id:" + id).getBytes());
-    }
-
-    private long decodeCursor(String cursor) {
-        String decoded = new String(Base64.getUrlDecoder().decode(cursor));
-        return Long.parseLong(decoded.split(":")[1]);
     }
 }

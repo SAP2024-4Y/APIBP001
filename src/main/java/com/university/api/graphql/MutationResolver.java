@@ -67,8 +67,8 @@ public class MutationResolver {
         dto.setLocationId(Long.valueOf((String) input.get("locationId")));
         dto.setStartTime(LocalDateTime.parse((String) input.get("startTime")));
         dto.setEndTime(LocalDateTime.parse((String) input.get("endTime")));
-        dto.setRecurrenceRule((String) input.get("recurrenceRule"));
-        dto.setStatus((String) input.getOrDefault("status", "SCHEDULED"));
+        dto.setStatus(com.university.api.model.ScheduleStatus.valueOf(
+                (String) input.getOrDefault("status", "SCHEDULED")));
         return scheduleService.createSchedule(dto);
     }
 }
