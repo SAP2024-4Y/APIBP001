@@ -16,13 +16,13 @@ public class FacultyDto {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Auto-generated ID")
     private Long id;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Anjali")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Apurba")
     private String firstName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Mehta")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Chakarborty")
     private String lastName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "anjali.mehta@university.edu")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "apurba.chakarborty@BITS.edu")
     private String email;
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Computer Science")

@@ -16,13 +16,13 @@ public class StudentDto {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Auto-generated ID")
     private Long id;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Riya")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Ansh")
     private String firstName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Sharma")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Biraj")
     private String lastName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "riya.sharma@university.edu")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "ansh.birj@BITS.edu")
     private String email;
 
     @Schema(description = "ACTIVE or INACTIVE", example = "ACTIVE")
