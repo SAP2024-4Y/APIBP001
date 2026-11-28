@@ -141,6 +141,8 @@ public class CourseScheduleService {
                 .startTime(s.getStartTime())
                 .endTime(s.getEndTime())
                 .status(s.getStatus())
+                .createdAt(s.getCreatedAt())
+                .updatedAt(s.getUpdatedAt())
                 .build();
     }
 }

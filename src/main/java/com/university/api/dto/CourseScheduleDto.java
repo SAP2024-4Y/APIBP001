@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
 
 @Data
@@ -39,4 +38,10 @@ public class CourseScheduleDto {
 
     @Schema(description = "SCHEDULED, CANCELLED, or COMPLETED", example = "SCHEDULED")
     private ScheduleStatus status;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createdAt;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updatedAt;
 }

@@ -1,6 +1,7 @@
 package com.university.api.repository;
 
 import com.university.api.model.Course;
+import com.university.api.model.CourseStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +16,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findFirstPage(org.springframework.data.domain.Pageable pageable);
 
     List<Course> findByCategory(String category);
-    List<Course> findByStatus(String status);
+    List<Course> findByStatus(CourseStatus status);
     List<Course> findByInstructorId(Long instructorId);
+    List<Course> findByCategoryAndStatus(String category, CourseStatus status);
 }

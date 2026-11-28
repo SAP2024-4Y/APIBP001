@@ -3,6 +3,7 @@ package com.university.api.service;
 import com.university.api.dto.CourseDto;
 import com.university.api.dto.PageResponse;
 import com.university.api.model.Course;
+import com.university.api.model.CourseStatus;
 import com.university.api.repository.CourseRepository;
 import com.university.api.repository.FacultyRepository;
 import com.university.api.util.CursorUtil;
@@ -54,7 +55,7 @@ public class CourseService {
         course.setTitle(dto.getTitle());
         course.setDescription(dto.getDescription());
         course.setCategory(dto.getCategory());
-        course.setStatus(dto.getStatus() != null ? dto.getStatus() : "ACTIVE");
+        course.setStatus(dto.getStatus() != null ? dto.getStatus() : CourseStatus.ACTIVE);
         course.setCredits(dto.getCredits());
         course.setPrice(dto.getPrice());
         if (dto.getInstructorId() != null) {
@@ -102,6 +103,19 @@ public class CourseService {
         courseRepository.deleteById(id);
     }
 
+    public List<CourseDto> getCoursesFiltered(CourseStatus status, String category, Long instructorId) {
+        if (status != null && category != null) {
+            return courseRepository.findByCategoryAndStatus(category, status).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (status != null) {
+            return courseRepository.findByStatus(status).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (category != null) {
+            return courseRepository.findByCategory(category).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (instructorId != null) {
+            return courseRepository.findByInstructorId(instructorId).stream().map(this::toDto).collect(Collectors.toList());
+        }
+        return getAllCourses();
+    }
+
     public List<CourseDto> getAllCourses() {
         return courseRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }
@@ -119,6 +133,8 @@ public class CourseService {
                 .instructorId(c.getInstructor() != null ? c.getInstructor().getId() : null)
                 .instructorName(c.getInstructor() != null
                         ? c.getInstructor().getFirstName() + " " + c.getInstructor().getLastName() : null)
+                .createdAt(c.getCreatedAt())
+                .updatedAt(c.getUpdatedAt())
                 .build();
     }
 }

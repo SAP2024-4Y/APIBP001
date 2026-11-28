@@ -1,10 +1,12 @@
 package com.university.api.dto;
 
+import com.university.api.model.StudentStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -16,21 +18,27 @@ public class StudentDto {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Auto-generated ID")
     private Long id;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Ansh")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Riya")
     private String firstName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Biraj")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Sharma")
     private String lastName;
 
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "ansh.birj@BITS.edu")
+    @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "riya.sharma@student.edu")
     private String email;
 
     @Schema(description = "ACTIVE or INACTIVE", example = "ACTIVE")
-    private String status;
+    private StudentStatus status;
 
     @Schema(example = "Computer Science")
     private String major;
 
     @Schema(example = "2023")
     private Integer enrollmentYear;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createdAt;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updatedAt;
 }

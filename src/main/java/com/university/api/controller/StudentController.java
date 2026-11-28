@@ -88,6 +88,27 @@ public class StudentController {
         return ResponseEntity.ok(studentService.getStudents(after, Math.min(limit, 100)));
     }
 
+    @GetMapping("/filter")
+    @Operation(
+        operationId = "filterStudents",
+        summary = "Filter students by status and/or major",
+        description = "Returns all students matching the given filters. Omit a parameter to skip that filter. Both filters can be combined."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Filtered students returned"),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid JWT",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "429", description = "Rate limit exceeded (100 req/min)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<java.util.List<StudentDto>> filterStudents(
+            @Parameter(description = "Filter by status: ACTIVE or INACTIVE")
+            @RequestParam(required = false) com.university.api.model.StudentStatus status,
+            @Parameter(description = "Filter by major, e.g. 'Computer Science'")
+            @RequestParam(required = false) String major) {
+        return ResponseEntity.ok(studentService.getStudentsFiltered(status, major));
+    }
+
     @GetMapping("/{id}")
     @Operation(
         operationId = "getStudent",

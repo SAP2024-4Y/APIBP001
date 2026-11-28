@@ -3,6 +3,7 @@ package com.university.api.service;
 import com.university.api.dto.PageResponse;
 import com.university.api.dto.StudentDto;
 import com.university.api.model.Student;
+import com.university.api.model.StudentStatus;
 import com.university.api.repository.StudentRepository;
 import com.university.api.util.CursorUtil;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +52,7 @@ public class StudentService {
         student.setFirstName(dto.getFirstName());
         student.setLastName(dto.getLastName());
         student.setEmail(dto.getEmail());
-        student.setStatus(dto.getStatus() != null ? dto.getStatus() : "ACTIVE");
+        student.setStatus(dto.getStatus() != null ? dto.getStatus() : StudentStatus.ACTIVE);
         student.setMajor(dto.getMajor());
         student.setEnrollmentYear(dto.getEnrollmentYear());
         return toDto(studentRepository.save(student));
@@ -88,6 +89,17 @@ public class StudentService {
         studentRepository.deleteById(id);
     }
 
+    public List<StudentDto> getStudentsFiltered(StudentStatus status, String major) {
+        if (status != null && major != null) {
+            return studentRepository.findByStatusAndMajor(status, major).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (status != null) {
+            return studentRepository.findByStatus(status).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (major != null) {
+            return studentRepository.findByMajor(major).stream().map(this::toDto).collect(Collectors.toList());
+        }
+        return getAllStudents();
+    }
+
     public List<StudentDto> getAllStudents() {
         return studentRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }
@@ -101,6 +113,8 @@ public class StudentService {
                 .status(s.getStatus())
                 .major(s.getMajor())
                 .enrollmentYear(s.getEnrollmentYear())
+                .createdAt(s.getCreatedAt())
+                .updatedAt(s.getUpdatedAt())
                 .build();
     }
 }

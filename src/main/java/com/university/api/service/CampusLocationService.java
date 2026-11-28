@@ -137,6 +137,8 @@ public class CampusLocationService {
                 .longitude(loc.getLongitude())
                 .address(loc.getAddress())
                 .distanceKm(distanceKm)
+                .createdAt(loc.getCreatedAt())
+                .updatedAt(loc.getUpdatedAt())
                 .build();
     }
 }

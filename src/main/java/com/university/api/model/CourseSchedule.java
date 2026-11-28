@@ -32,4 +32,14 @@ public class CourseSchedule {
 
     @Enumerated(EnumType.STRING)
     private ScheduleStatus status;
+
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    void onCreate() { createdAt = updatedAt = LocalDateTime.now(); }
+
+    @PreUpdate
+    void onUpdate() { updatedAt = LocalDateTime.now(); }
 }

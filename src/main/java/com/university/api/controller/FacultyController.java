@@ -48,6 +48,27 @@ public class FacultyController {
         return ResponseEntity.ok(facultyService.getAllFaculty());
     }
 
+    @GetMapping("/filter")
+    @Operation(
+        operationId = "filterFaculty",
+        summary = "Filter faculty by status and/or department",
+        description = "Returns all faculty members matching the given filters. Omit a parameter to skip that filter."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Filtered faculty returned"),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid JWT",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "429", description = "Rate limit exceeded (100 req/min)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<List<FacultyDto>> filterFaculty(
+            @Parameter(description = "Filter by status: ACTIVE or INACTIVE")
+            @RequestParam(required = false) com.university.api.model.FacultyStatus status,
+            @Parameter(description = "Filter by department, e.g. 'Computer Science'")
+            @RequestParam(required = false) String department) {
+        return ResponseEntity.ok(facultyService.getFacultyFiltered(status, department));
+    }
+
     @GetMapping("/{id}")
     @Operation(
         operationId = "getFaculty",

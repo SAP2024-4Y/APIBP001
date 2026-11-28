@@ -91,6 +91,29 @@ public class CourseController {
         return ResponseEntity.ok(courseService.getCourses(after, Math.min(limit, 100)));
     }
 
+    @GetMapping("/filter")
+    @Operation(
+        operationId = "filterCourses",
+        summary = "Filter courses by status, category, and/or instructor",
+        description = "Returns all courses matching the given filters. Omit a parameter to skip that filter."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Filtered courses returned"),
+        @ApiResponse(responseCode = "401", description = "Missing or invalid JWT",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "429", description = "Rate limit exceeded (100 req/min)",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<java.util.List<CourseDto>> filterCourses(
+            @Parameter(description = "Filter by status: ACTIVE or INACTIVE")
+            @RequestParam(required = false) com.university.api.model.CourseStatus status,
+            @Parameter(description = "Filter by category, e.g. 'Computer Science'")
+            @RequestParam(required = false) String category,
+            @Parameter(description = "Filter by instructor (faculty) ID")
+            @RequestParam(required = false) Long instructorId) {
+        return ResponseEntity.ok(courseService.getCoursesFiltered(status, category, instructorId));
+    }
+
     @GetMapping("/{id}")
     @Operation(
         operationId = "getCourse",

@@ -1,10 +1,12 @@
 package com.university.api.dto;
 
+import com.university.api.model.LocationType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -20,7 +22,7 @@ public class CampusLocationDto {
     private String name;
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "CLASSROOM, LAB, or AUDITORIUM", example = "CLASSROOM")
-    private String type;
+    private LocationType type;
 
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Block A")
     private String building;
@@ -42,4 +44,10 @@ public class CampusLocationDto {
 
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Populated only in /locations/nearby responses")
     private Double distanceKm;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createdAt;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updatedAt;
 }

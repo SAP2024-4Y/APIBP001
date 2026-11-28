@@ -2,6 +2,7 @@ package com.university.api.service;
 
 import com.university.api.dto.FacultyDto;
 import com.university.api.model.Faculty;
+import com.university.api.model.FacultyStatus;
 import com.university.api.repository.FacultyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,17 @@ import java.util.stream.Collectors;
 public class FacultyService {
 
     private final FacultyRepository facultyRepository;
+
+    public List<FacultyDto> getFacultyFiltered(FacultyStatus status, String department) {
+        if (status != null && department != null) {
+            return facultyRepository.findByDepartmentAndStatus(department, status).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (status != null) {
+            return facultyRepository.findByStatus(status).stream().map(this::toDto).collect(Collectors.toList());
+        } else if (department != null) {
+            return facultyRepository.findByDepartment(department).stream().map(this::toDto).collect(Collectors.toList());
+        }
+        return getAllFaculty();
+    }
 
     public List<FacultyDto> getAllFaculty() {
         return facultyRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
@@ -31,7 +43,7 @@ public class FacultyService {
         faculty.setEmail(dto.getEmail());
         faculty.setDepartment(dto.getDepartment());
         faculty.setTitle(dto.getTitle());
-        faculty.setStatus(dto.getStatus() != null ? dto.getStatus() : "ACTIVE");
+        faculty.setStatus(dto.getStatus() != null ? dto.getStatus() : FacultyStatus.ACTIVE);
         return toDto(facultyRepository.save(faculty));
     }
 
@@ -75,6 +87,8 @@ public class FacultyService {
                 .department(f.getDepartment())
                 .title(f.getTitle())
                 .status(f.getStatus())
+                .createdAt(f.getCreatedAt())
+                .updatedAt(f.getUpdatedAt())
                 .build();
     }
 }

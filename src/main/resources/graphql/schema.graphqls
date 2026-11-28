@@ -9,13 +9,74 @@ type Query {
     location(id: ID!): CampusLocation
     schedules(start: String, end: String): [CourseSchedule!]!
     schedule(id: ID!): CourseSchedule
+    enrollmentsByStudent(studentId: ID!): [Enrollment!]!
+    enrollmentsByCourse(courseId: ID!): [Enrollment!]!
+    enrollment(id: ID!): Enrollment
+    transcript(studentId: ID!): Transcript!
 }
 
 type Mutation {
     createStudent(input: StudentInput!): Student!
+    updateStudent(id: ID!, input: StudentInput!): Student!
+    deleteStudent(id: ID!): Boolean!
     createCourse(input: CourseInput!): Course!
+    updateCourse(id: ID!, input: CourseInput!): Course!
+    deleteCourse(id: ID!): Boolean!
     createFaculty(input: FacultyInput!): Faculty!
+    updateFaculty(id: ID!, input: FacultyInput!): Faculty!
+    deleteFaculty(id: ID!): Boolean!
     createSchedule(input: ScheduleInput!): CourseSchedule!
+    createEnrollment(input: EnrollmentInput!): Enrollment!
+    updateEnrollmentStatus(id: ID!, status: EnrollmentStatus!): Enrollment!
+    assignGrade(enrollmentId: ID!, input: GradeInput!): Grade!
+    updateGrade(enrollmentId: ID!, input: GradeInput!): Grade!
+}
+
+enum StudentStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum CourseStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum FacultyStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum LocationType {
+    CLASSROOM
+    LAB
+    AUDITORIUM
+}
+
+enum ScheduleStatus {
+    SCHEDULED
+    CANCELLED
+    COMPLETED
+}
+
+enum EnrollmentStatus {
+    ENROLLED
+    DROPPED
+    COMPLETED
+}
+
+enum LetterGrade {
+    A_PLUS
+    A
+    A_MINUS
+    B_PLUS
+    B
+    B_MINUS
+    C_PLUS
+    C
+    C_MINUS
+    D
+    F
 }
 
 type StudentPage {
@@ -37,9 +98,11 @@ type Student {
     firstName: String!
     lastName: String!
     email: String!
-    status: String!
+    status: StudentStatus!
     major: String
     enrollmentYear: Int
+    createdAt: String
+    updatedAt: String
 }
 
 type Course {
@@ -48,10 +111,12 @@ type Course {
     title: String!
     description: String
     category: String
-    status: String!
+    status: CourseStatus!
     credits: Int
     price: String
     instructor: Faculty
+    createdAt: String
+    updatedAt: String
 }
 
 type Faculty {
@@ -61,20 +126,24 @@ type Faculty {
     email: String!
     department: String
     title: String
-    status: String!
+    status: FacultyStatus!
     courses: [Course!]
+    createdAt: String
+    updatedAt: String
 }
 
 type CampusLocation {
     id: ID!
     name: String!
-    type: String
+    type: LocationType
     building: String
     room: String
     capacity: Int
     latitude: Float
     longitude: Float
     address: String
+    createdAt: String
+    updatedAt: String
 }
 
 type CourseSchedule {
@@ -83,15 +152,60 @@ type CourseSchedule {
     location: CampusLocation
     startTime: String
     endTime: String
-    recurrenceRule: String
-    status: String
+    status: ScheduleStatus
+    createdAt: String
+    updatedAt: String
+}
+
+type Enrollment {
+    id: ID!
+    studentId: ID
+    studentName: String
+    courseId: ID
+    courseTitle: String
+    courseCode: String
+    status: EnrollmentStatus!
+    enrolledAt: String
+    updatedAt: String
+}
+
+type Grade {
+    id: ID!
+    enrollmentId: ID!
+    studentName: String
+    courseTitle: String
+    letterGrade: LetterGrade!
+    gpaPoints: Float!
+    remarks: String
+    gradedAt: String
+    updatedAt: String
+}
+
+type TranscriptEntry {
+    enrollmentId: ID!
+    courseCode: String
+    courseTitle: String
+    credits: Int
+    enrollmentStatus: String
+    letterGrade: String
+    gpaPoints: Float
+    remarks: String
+}
+
+type Transcript {
+    studentId: ID!
+    studentName: String!
+    email: String!
+    cumulativeGpa: Float!
+    totalCredits: Int!
+    entries: [TranscriptEntry!]!
 }
 
 input StudentInput {
     firstName: String!
     lastName: String!
     email: String!
-    status: String
+    status: StudentStatus
     major: String
     enrollmentYear: Int
 }
@@ -101,7 +215,7 @@ input CourseInput {
     title: String!
     description: String
     category: String
-    status: String
+    status: CourseStatus
     credits: Int
     price: String
     instructorId: ID
@@ -113,7 +227,7 @@ input FacultyInput {
     email: String!
     department: String
     title: String
-    status: String
+    status: FacultyStatus
 }
 
 input ScheduleInput {
@@ -121,6 +235,16 @@ input ScheduleInput {
     locationId: ID!
     startTime: String!
     endTime: String!
-    recurrenceRule: String
-    status: String
+    status: ScheduleStatus
+}
+
+input EnrollmentInput {
+    studentId: ID!
+    courseId: ID!
+    status: EnrollmentStatus
+}
+
+input GradeInput {
+    letterGrade: LetterGrade!
+    remarks: String
 }
