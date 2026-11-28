@@ -63,4 +63,44 @@ public class FacultyController {
     public ResponseEntity<FacultyDto> createFaculty(@RequestBody FacultyDto dto) {
         return ResponseEntity.status(201).body(facultyService.createFaculty(dto));
     }
+
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Update a faculty member",
+        description = """
+            Replaces all fields of an existing faculty member with the provided values (full update).
+
+            Returns `404 Not Found` if no faculty member exists with the given ID.
+            """
+    )
+    public ResponseEntity<FacultyDto> updateFaculty(@PathVariable Long id, @RequestBody FacultyDto dto) {
+        return ResponseEntity.ok(facultyService.updateFaculty(id, dto));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(
+        summary = "Partially update a faculty member",
+        description = """
+            Updates only the provided fields of an existing faculty member. Omitted fields are left unchanged.
+
+            Returns `404 Not Found` if no faculty member exists with the given ID.
+            """
+    )
+    public ResponseEntity<FacultyDto> patchFaculty(@PathVariable Long id, @RequestBody FacultyDto dto) {
+        return ResponseEntity.ok(facultyService.patchFaculty(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Delete a faculty member",
+        description = """
+            Permanently deletes a faculty member by ID.
+
+            Returns `204 No Content` on success, `404 Not Found` if the faculty member does not exist.
+            """
+    )
+    public ResponseEntity<Void> deleteFaculty(@PathVariable Long id) {
+        facultyService.deleteFaculty(id);
+        return ResponseEntity.noContent().build();
+    }
 }

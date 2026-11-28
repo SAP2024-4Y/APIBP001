@@ -150,6 +150,36 @@ paths:
       responses:
         '200': { description: Student }
         '404': { description: Not found }
+    put:
+      tags: [Students]
+      summary: Update a student
+      description: |
+        Replaces all fields of an existing student with the provided values (full update).
+
+        Returns `404 Not Found` if no student exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated student }
+        '404': { description: Not found }
+    delete:
+      tags: [Students]
+      summary: Delete a student
+      description: |
+        Permanently deletes a student by ID.
+
+        Returns `204 No Content` on success, `404 Not Found` if the student does not exist.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
 
   /courses:
     get:
@@ -181,6 +211,55 @@ paths:
       responses:
         '201': { description: Created }
 
+  /courses/{id}:
+    get:
+      tags: [Courses]
+      summary: Get a course by ID
+      description: |
+        Retrieves the full record for a single course by its numeric ID.
+
+        The response includes the resolved `instructorName` in addition to the `instructorId`.
+
+        Returns `404 Not Found` if no course exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Course }
+        '404': { description: Not found }
+    put:
+      tags: [Courses]
+      summary: Update a course
+      description: |
+        Replaces all fields of an existing course with the provided values (full update).
+
+        Returns `404 Not Found` if no course exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated course }
+        '404': { description: Not found }
+    delete:
+      tags: [Courses]
+      summary: Delete a course
+      description: |
+        Permanently deletes a course by ID.
+
+        Returns `204 No Content` on success, `404 Not Found` if the course does not exist.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
   /faculty:
     get:
       tags: [Faculty]
@@ -203,6 +282,53 @@ paths:
       responses:
         '201': { description: Created }
 
+  /faculty/{id}:
+    get:
+      tags: [Faculty]
+      summary: Get a faculty member by ID
+      description: |
+        Retrieves the full record for a single faculty member by their numeric ID.
+
+        Returns `404 Not Found` if no faculty member exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Faculty member }
+        '404': { description: Not found }
+    put:
+      tags: [Faculty]
+      summary: Update a faculty member
+      description: |
+        Replaces all fields of an existing faculty member with the provided values (full update).
+
+        Returns `404 Not Found` if no faculty member exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated faculty member }
+        '404': { description: Not found }
+    delete:
+      tags: [Faculty]
+      summary: Delete a faculty member
+      description: |
+        Permanently deletes a faculty member by ID.
+
+        Returns `204 No Content` on success, `404 Not Found` if the faculty member does not exist.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
   /locations:
     get:
       tags: [Locations]
@@ -214,6 +340,64 @@ paths:
         building/room details, seating capacity, and GPS coordinates.
       responses:
         '200': { description: List of locations }
+    post:
+      tags: [Locations]
+      summary: Create a campus location
+      description: |
+        Creates a new campus location and returns the persisted entity with its generated `id`.
+
+        **Required fields:** `name`, `type`, `building`
+
+        **Optional fields:** `room`, `capacity`, `latitude`, `longitude`, `address`
+      responses:
+        '201': { description: Created }
+
+  /locations/{id}:
+    get:
+      tags: [Locations]
+      summary: Get a campus location by ID
+      description: |
+        Retrieves the full record for a single campus location by its numeric ID.
+
+        Returns `404 Not Found` if no location exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Campus location }
+        '404': { description: Not found }
+    put:
+      tags: [Locations]
+      summary: Update a campus location
+      description: |
+        Replaces all fields of an existing campus location with the provided values (full update).
+
+        Returns `404 Not Found` if no location exists with the given ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated location }
+        '404': { description: Not found }
+    delete:
+      tags: [Locations]
+      summary: Delete a campus location
+      description: |
+        Permanently deletes a campus location by ID.
+
+        Returns `204 No Content` on success, `404 Not Found` if the location does not exist.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
 
   /locations/nearby:
     get:
@@ -312,3 +496,18 @@ paths:
       responses:
         '200': { description: Updated }
         '409': { description: Conflict }
+    delete:
+      tags: [Schedules]
+      summary: Delete a schedule
+      description: |
+        Permanently deletes a course schedule by ID.
+
+        Returns `204 No Content` on success, `404 Not Found` if the schedule does not exist.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }

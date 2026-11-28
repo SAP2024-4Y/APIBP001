@@ -35,6 +35,37 @@ public class FacultyService {
         return toDto(facultyRepository.save(faculty));
     }
 
+    public FacultyDto updateFaculty(Long id, FacultyDto dto) {
+        Faculty faculty = facultyRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Faculty", id));
+        faculty.setFirstName(dto.getFirstName());
+        faculty.setLastName(dto.getLastName());
+        faculty.setEmail(dto.getEmail());
+        faculty.setDepartment(dto.getDepartment());
+        faculty.setTitle(dto.getTitle());
+        faculty.setStatus(dto.getStatus() != null ? dto.getStatus() : faculty.getStatus());
+        return toDto(facultyRepository.save(faculty));
+    }
+
+    public FacultyDto patchFaculty(Long id, FacultyDto dto) {
+        Faculty faculty = facultyRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Faculty", id));
+        if (dto.getFirstName() != null)  faculty.setFirstName(dto.getFirstName());
+        if (dto.getLastName() != null)   faculty.setLastName(dto.getLastName());
+        if (dto.getEmail() != null)      faculty.setEmail(dto.getEmail());
+        if (dto.getDepartment() != null) faculty.setDepartment(dto.getDepartment());
+        if (dto.getTitle() != null)      faculty.setTitle(dto.getTitle());
+        if (dto.getStatus() != null)     faculty.setStatus(dto.getStatus());
+        return toDto(facultyRepository.save(faculty));
+    }
+
+    public void deleteFaculty(Long id) {
+        if (!facultyRepository.existsById(id)) {
+            throw new com.university.api.exception.ResourceNotFoundException("Faculty", id);
+        }
+        facultyRepository.deleteById(id);
+    }
+
     private FacultyDto toDto(Faculty f) {
         return FacultyDto.builder()
                 .id(f.getId())

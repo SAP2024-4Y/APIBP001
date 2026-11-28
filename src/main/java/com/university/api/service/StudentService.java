@@ -56,6 +56,37 @@ public class StudentService {
         return toDto(studentRepository.save(student));
     }
 
+    public StudentDto updateStudent(Long id, StudentDto dto) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Student", id));
+        student.setFirstName(dto.getFirstName());
+        student.setLastName(dto.getLastName());
+        student.setEmail(dto.getEmail());
+        student.setStatus(dto.getStatus() != null ? dto.getStatus() : student.getStatus());
+        student.setMajor(dto.getMajor());
+        student.setEnrollmentYear(dto.getEnrollmentYear());
+        return toDto(studentRepository.save(student));
+    }
+
+    public StudentDto patchStudent(Long id, StudentDto dto) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Student", id));
+        if (dto.getFirstName() != null)      student.setFirstName(dto.getFirstName());
+        if (dto.getLastName() != null)       student.setLastName(dto.getLastName());
+        if (dto.getEmail() != null)          student.setEmail(dto.getEmail());
+        if (dto.getStatus() != null)         student.setStatus(dto.getStatus());
+        if (dto.getMajor() != null)          student.setMajor(dto.getMajor());
+        if (dto.getEnrollmentYear() != null) student.setEnrollmentYear(dto.getEnrollmentYear());
+        return toDto(studentRepository.save(student));
+    }
+
+    public void deleteStudent(Long id) {
+        if (!studentRepository.existsById(id)) {
+            throw new com.university.api.exception.ResourceNotFoundException("Student", id);
+        }
+        studentRepository.deleteById(id);
+    }
+
     public List<StudentDto> getAllStudents() {
         return studentRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }

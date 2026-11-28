@@ -81,6 +81,37 @@ public class CourseScheduleService {
         return toDto(scheduleRepository.save(existing));
     }
 
+    public CourseScheduleDto patchSchedule(Long id, CourseScheduleDto dto) {
+        CourseSchedule existing = scheduleRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("CourseSchedule", id));
+
+        Course course = dto.getCourseId() != null
+                ? courseRepository.findById(dto.getCourseId()).orElse(existing.getCourse())
+                : existing.getCourse();
+        CampusLocation location = dto.getLocationId() != null
+                ? locationRepository.findById(dto.getLocationId()).orElse(existing.getLocation())
+                : existing.getLocation();
+        LocalDateTime start = dto.getStartTime() != null ? dto.getStartTime() : existing.getStartTime();
+        LocalDateTime end   = dto.getEndTime()   != null ? dto.getEndTime()   : existing.getEndTime();
+
+        checkConflicts(course, location, start, end, id);
+
+        existing.setCourse(course);
+        existing.setLocation(location);
+        existing.setStartTime(start);
+        existing.setEndTime(end);
+        if (dto.getRecurrenceRule() != null) existing.setRecurrenceRule(dto.getRecurrenceRule());
+        if (dto.getStatus() != null)         existing.setStatus(dto.getStatus());
+        return toDto(scheduleRepository.save(existing));
+    }
+
+    public void deleteSchedule(Long id) {
+        if (!scheduleRepository.existsById(id)) {
+            throw new com.university.api.exception.ResourceNotFoundException("CourseSchedule", id);
+        }
+        scheduleRepository.deleteById(id);
+    }
+
     private void checkConflicts(Course course, CampusLocation location,
                                 LocalDateTime start, LocalDateTime end, Long excludeId) {
         List<CourseSchedule> locationConflicts = scheduleRepository

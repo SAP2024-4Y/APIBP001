@@ -72,4 +72,44 @@ public class CourseController {
     public ResponseEntity<CourseDto> createCourse(@RequestBody CourseDto dto) {
         return ResponseEntity.status(201).body(courseService.createCourse(dto));
     }
+
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Update a course",
+        description = """
+            Replaces all fields of an existing course with the provided values (full update).
+
+            Returns `404 Not Found` if no course exists with the given ID.
+            """
+    )
+    public ResponseEntity<CourseDto> updateCourse(@PathVariable Long id, @RequestBody CourseDto dto) {
+        return ResponseEntity.ok(courseService.updateCourse(id, dto));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(
+        summary = "Partially update a course",
+        description = """
+            Updates only the provided fields of an existing course. Omitted fields are left unchanged.
+
+            Returns `404 Not Found` if no course exists with the given ID.
+            """
+    )
+    public ResponseEntity<CourseDto> patchCourse(@PathVariable Long id, @RequestBody CourseDto dto) {
+        return ResponseEntity.ok(courseService.patchCourse(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Delete a course",
+        description = """
+            Permanently deletes a course by ID.
+
+            Returns `204 No Content` on success, `404 Not Found` if the course does not exist.
+            """
+    )
+    public ResponseEntity<Void> deleteCourse(@PathVariable Long id) {
+        courseService.deleteCourse(id);
+        return ResponseEntity.noContent().build();
+    }
 }

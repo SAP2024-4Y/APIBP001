@@ -62,6 +62,45 @@ public class CourseService {
         return toDto(courseRepository.save(course));
     }
 
+    public CourseDto updateCourse(Long id, CourseDto dto) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Course", id));
+        course.setCode(dto.getCode());
+        course.setTitle(dto.getTitle());
+        course.setDescription(dto.getDescription());
+        course.setCategory(dto.getCategory());
+        course.setStatus(dto.getStatus() != null ? dto.getStatus() : course.getStatus());
+        course.setCredits(dto.getCredits());
+        course.setPrice(dto.getPrice());
+        if (dto.getInstructorId() != null) {
+            facultyRepository.findById(dto.getInstructorId()).ifPresent(course::setInstructor);
+        }
+        return toDto(courseRepository.save(course));
+    }
+
+    public CourseDto patchCourse(Long id, CourseDto dto) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("Course", id));
+        if (dto.getCode() != null)        course.setCode(dto.getCode());
+        if (dto.getTitle() != null)       course.setTitle(dto.getTitle());
+        if (dto.getDescription() != null) course.setDescription(dto.getDescription());
+        if (dto.getCategory() != null)    course.setCategory(dto.getCategory());
+        if (dto.getStatus() != null)      course.setStatus(dto.getStatus());
+        if (dto.getCredits() != null)     course.setCredits(dto.getCredits());
+        if (dto.getPrice() != null)       course.setPrice(dto.getPrice());
+        if (dto.getInstructorId() != null) {
+            facultyRepository.findById(dto.getInstructorId()).ifPresent(course::setInstructor);
+        }
+        return toDto(courseRepository.save(course));
+    }
+
+    public void deleteCourse(Long id) {
+        if (!courseRepository.existsById(id)) {
+            throw new com.university.api.exception.ResourceNotFoundException("Course", id);
+        }
+        courseRepository.deleteById(id);
+    }
+
     public List<CourseDto> getAllCourses() {
         return courseRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }

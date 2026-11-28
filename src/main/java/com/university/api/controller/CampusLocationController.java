@@ -74,4 +74,59 @@ public class CampusLocationController {
             @RequestParam(defaultValue = "1.0") double radius_km) {
         return ResponseEntity.ok(locationService.getNearbyLocations(latitude, longitude, radius_km));
     }
+
+    @PostMapping
+    @Operation(
+        summary = "Create a campus location",
+        description = """
+            Creates a new campus location and returns the persisted entity with its generated `id`.
+
+            **Required fields:** `name`, `type`, `building`
+
+            **Optional fields:** `room`, `capacity`, `latitude`, `longitude`, `address`
+            """
+    )
+    public ResponseEntity<CampusLocationDto> createLocation(@RequestBody CampusLocationDto dto) {
+        return ResponseEntity.status(201).body(locationService.createLocation(dto));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Update a campus location",
+        description = """
+            Replaces all fields of an existing campus location with the provided values (full update).
+
+            Returns `404 Not Found` if no location exists with the given ID.
+            """
+    )
+    public ResponseEntity<CampusLocationDto> updateLocation(@PathVariable Long id, @RequestBody CampusLocationDto dto) {
+        return ResponseEntity.ok(locationService.updateLocation(id, dto));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(
+        summary = "Partially update a campus location",
+        description = """
+            Updates only the provided fields of an existing campus location. Omitted fields are left unchanged.
+
+            Returns `404 Not Found` if no location exists with the given ID.
+            """
+    )
+    public ResponseEntity<CampusLocationDto> patchLocation(@PathVariable Long id, @RequestBody CampusLocationDto dto) {
+        return ResponseEntity.ok(locationService.patchLocation(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Delete a campus location",
+        description = """
+            Permanently deletes a campus location by ID.
+
+            Returns `204 No Content` on success, `404 Not Found` if the location does not exist.
+            """
+    )
+    public ResponseEntity<Void> deleteLocation(@PathVariable Long id) {
+        locationService.deleteLocation(id);
+        return ResponseEntity.noContent().build();
+    }
 }

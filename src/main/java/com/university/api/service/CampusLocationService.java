@@ -27,6 +27,54 @@ public class CampusLocationService {
                 .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("CampusLocation", id));
     }
 
+    public CampusLocationDto createLocation(CampusLocationDto dto) {
+        CampusLocation loc = new CampusLocation();
+        loc.setName(dto.getName());
+        loc.setType(dto.getType());
+        loc.setBuilding(dto.getBuilding());
+        loc.setRoom(dto.getRoom());
+        loc.setCapacity(dto.getCapacity());
+        loc.setLatitude(dto.getLatitude());
+        loc.setLongitude(dto.getLongitude());
+        loc.setAddress(dto.getAddress());
+        return toDto(locationRepository.save(loc), null);
+    }
+
+    public CampusLocationDto updateLocation(Long id, CampusLocationDto dto) {
+        CampusLocation loc = locationRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("CampusLocation", id));
+        loc.setName(dto.getName());
+        loc.setType(dto.getType());
+        loc.setBuilding(dto.getBuilding());
+        loc.setRoom(dto.getRoom());
+        loc.setCapacity(dto.getCapacity());
+        loc.setLatitude(dto.getLatitude());
+        loc.setLongitude(dto.getLongitude());
+        loc.setAddress(dto.getAddress());
+        return toDto(locationRepository.save(loc), null);
+    }
+
+    public CampusLocationDto patchLocation(Long id, CampusLocationDto dto) {
+        CampusLocation loc = locationRepository.findById(id)
+                .orElseThrow(() -> new com.university.api.exception.ResourceNotFoundException("CampusLocation", id));
+        if (dto.getName() != null)      loc.setName(dto.getName());
+        if (dto.getType() != null)      loc.setType(dto.getType());
+        if (dto.getBuilding() != null)  loc.setBuilding(dto.getBuilding());
+        if (dto.getRoom() != null)      loc.setRoom(dto.getRoom());
+        if (dto.getCapacity() != null)  loc.setCapacity(dto.getCapacity());
+        if (dto.getLatitude() != null)  loc.setLatitude(dto.getLatitude());
+        if (dto.getLongitude() != null) loc.setLongitude(dto.getLongitude());
+        if (dto.getAddress() != null)   loc.setAddress(dto.getAddress());
+        return toDto(locationRepository.save(loc), null);
+    }
+
+    public void deleteLocation(Long id) {
+        if (!locationRepository.existsById(id)) {
+            throw new com.university.api.exception.ResourceNotFoundException("CampusLocation", id);
+        }
+        locationRepository.deleteById(id);
+    }
+
     public GeoJsonFeatureCollection getNearbyLocations(double latitude, double longitude, double radiusKm) {
         List<CampusLocation> all = locationRepository.findAllLocations();
 

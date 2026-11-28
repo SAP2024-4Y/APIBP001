@@ -93,4 +93,35 @@ public class CourseScheduleController {
                                                              @RequestBody CourseScheduleDto dto) {
         return ResponseEntity.ok(scheduleService.updateSchedule(id, dto));
     }
+
+    @PatchMapping("/{id}")
+    @Operation(
+        summary = "Partially update a schedule",
+        description = """
+            Updates only the provided fields of an existing schedule. Omitted fields are left unchanged.
+
+            Conflict detection still applies — if the resulting time window overlaps another booking
+            at the same location, `409 Conflict` is returned.
+
+            Returns `404 Not Found` if no schedule exists with the given ID.
+            """
+    )
+    public ResponseEntity<CourseScheduleDto> patchSchedule(@PathVariable Long id,
+                                                            @RequestBody CourseScheduleDto dto) {
+        return ResponseEntity.ok(scheduleService.patchSchedule(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Delete a schedule",
+        description = """
+            Permanently deletes a course schedule by ID.
+
+            Returns `204 No Content` on success, `404 Not Found` if the schedule does not exist.
+            """
+    )
+    public ResponseEntity<Void> deleteSchedule(@PathVariable Long id) {
+        scheduleService.deleteSchedule(id);
+        return ResponseEntity.noContent().build();
+    }
 }

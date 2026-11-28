@@ -71,4 +71,44 @@ public class StudentController {
     public ResponseEntity<StudentDto> createStudent(@RequestBody StudentDto dto) {
         return ResponseEntity.status(201).body(studentService.createStudent(dto));
     }
+
+    @PutMapping("/{id}")
+    @Operation(
+        summary = "Update a student",
+        description = """
+            Replaces all fields of an existing student with the provided values (full update).
+
+            Returns `404 Not Found` if no student exists with the given ID.
+            """
+    )
+    public ResponseEntity<StudentDto> updateStudent(@PathVariable Long id, @RequestBody StudentDto dto) {
+        return ResponseEntity.ok(studentService.updateStudent(id, dto));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(
+        summary = "Partially update a student",
+        description = """
+            Updates only the provided fields of an existing student. Omitted fields are left unchanged.
+
+            Returns `404 Not Found` if no student exists with the given ID.
+            """
+    )
+    public ResponseEntity<StudentDto> patchStudent(@PathVariable Long id, @RequestBody StudentDto dto) {
+        return ResponseEntity.ok(studentService.patchStudent(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Delete a student",
+        description = """
+            Permanently deletes a student by ID.
+
+            Returns `204 No Content` on success, `404 Not Found` if the student does not exist.
+            """
+    )
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
+    }
 }
