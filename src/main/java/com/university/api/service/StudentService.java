@@ -113,6 +113,7 @@ public class StudentService {
                 .status(s.getStatus())
                 .major(s.getMajor())
                 .enrollmentYear(s.getEnrollmentYear())
+                .legacyStudentCode(s.getLegacyStudentCode())
                 .createdAt(s.getCreatedAt())
                 .updatedAt(s.getUpdatedAt())
                 .build();

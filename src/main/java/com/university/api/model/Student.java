@@ -32,6 +32,9 @@ public class Student {
     private String major;
     private Integer enrollmentYear;
 
+    @Deprecated
+    private String legacyStudentCode;
+
     @Column(updatable = false)
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

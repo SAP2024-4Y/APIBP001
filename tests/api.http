@@ -1,0 +1,184 @@
+### University Management API — HTTP Smoke Tests
+### Compatible with VS Code REST Client, IntelliJ HTTP Client, and httpYac.
+### Set @baseUrl and @token before running.
+
+@baseUrl = http://localhost:8080
+
+# ── Health ───────────────────────────────────────────────────────────────────
+
+### GET /health → 200 { "status": "UP" }
+GET {{baseUrl}}/health
+
+###
+
+# ── Auth ─────────────────────────────────────────────────────────────────────
+
+### POST /auth/token with valid credentials → 200 + token
+# @name login
+POST {{baseUrl}}/api/v1/auth/token
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "demo-password"
+}
+
+###
+
+### POST /auth/token with bad credentials → 401
+POST {{baseUrl}}/api/v1/auth/token
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "wrong"
+}
+
+###
+
+# Set token from login response before running authenticated tests:
+@token = {{login.response.body.token}}
+
+# ── Students ─────────────────────────────────────────────────────────────────
+
+### GET /students (no token) → 401
+GET {{baseUrl}}/api/v1/students
+
+###
+
+### GET /students?limit=5 → cursor page
+GET {{baseUrl}}/api/v1/students?limit=5
+Authorization: Bearer {{token}}
+
+###
+
+### GET /students?limit=3 → cursor, then follow nextCursor
+GET {{baseUrl}}/api/v1/students?limit=3
+Authorization: Bearer {{token}}
+
+###
+
+### POST /students → 201 Created
+POST {{baseUrl}}/api/v1/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "test.smoke@student.edu",
+  "status": "ACTIVE",
+  "major": "Engineering",
+  "enrollmentYear": 2026
+}
+
+###
+
+# ── Courses ──────────────────────────────────────────────────────────────────
+
+### GET /courses → cursor page
+GET {{baseUrl}}/api/v1/courses
+Authorization: Bearer {{token}}
+
+###
+
+# ── Faculty ──────────────────────────────────────────────────────────────────
+
+### GET /faculty → list
+GET {{baseUrl}}/api/v1/faculty
+Authorization: Bearer {{token}}
+
+###
+
+# ── Locations / GeoJSON ──────────────────────────────────────────────────────
+
+### GET /locations → list
+GET {{baseUrl}}/api/v1/locations
+Authorization: Bearer {{token}}
+
+###
+
+### GET /locations/nearby → GeoJSON FeatureCollection
+GET {{baseUrl}}/api/v1/locations/nearby?latitude=40.7128&longitude=-74.0060&radius_km=50
+Authorization: Bearer {{token}}
+
+###
+
+# ── Schedules ────────────────────────────────────────────────────────────────
+
+### POST /schedules → 201
+POST {{baseUrl}}/api/v1/schedules
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "courseId": 1,
+  "locationId": 1,
+  "startTime": "2027-03-01T10:00:00",
+  "endTime": "2027-03-01T12:00:00",
+  "status": "SCHEDULED"
+}
+
+###
+
+### POST /schedules (duplicate) → 409 Conflict
+POST {{baseUrl}}/api/v1/schedules
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "courseId": 1,
+  "locationId": 1,
+  "startTime": "2027-03-01T10:00:00",
+  "endTime": "2027-03-01T12:00:00",
+  "status": "SCHEDULED"
+}
+
+###
+
+# ── GraphQL ──────────────────────────────────────────────────────────────────
+
+### POST /graphql — introspect schema
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ __typename }"
+}
+
+###
+
+### POST /graphql — query students (cursor page)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ students(limit: 3) { data { id firstName lastName email status } nextCursor hasMore count } }"
+}
+
+###
+
+### POST /graphql — query courses
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ courses(limit: 3) { data { id code title status credits } hasMore count } }"
+}
+
+###
+
+### POST /graphql — query faculty with courses (batch mapping)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ faculty { id firstName lastName department courses { id code title } } }"
+}
+
+###
+
+### GET /graphql → 302 redirect to /graphiql (not 405)
+GET {{baseUrl}}/graphql
+
+###

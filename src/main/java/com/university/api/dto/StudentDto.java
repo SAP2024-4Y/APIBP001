@@ -36,6 +36,10 @@ public class StudentDto {
     @Schema(example = "2023")
     private Integer enrollmentYear;
 
+    @Deprecated
+    @Schema(description = "Deprecated: use email as the canonical student identifier.", accessMode = Schema.AccessMode.READ_ONLY)
+    private String legacyStudentCode;
+
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createdAt;
 
