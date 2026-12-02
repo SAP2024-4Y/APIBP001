@@ -79,11 +79,19 @@ enum LetterGrade {
     F
 }
 
+type PageInfo {
+    hasNextPage: Boolean!
+    hasPreviousPage: Boolean!
+    startCursor: String
+    endCursor: String
+}
+
 type StudentPage {
     data: [Student!]!
     nextCursor: String
     hasMore: Boolean!
     count: Int!
+    pageInfo: PageInfo
 }
 
 type CoursePage {
@@ -91,6 +99,7 @@ type CoursePage {
     nextCursor: String
     hasMore: Boolean!
     count: Int!
+    pageInfo: PageInfo
 }
 
 type Student {
@@ -103,6 +112,7 @@ type Student {
     enrollmentYear: Int
     createdAt: String
     updatedAt: String
+    legacyStudentCode: String @deprecated(reason: "Use email as the canonical student identifier. Will be removed in v2.")
 }
 
 type Course {

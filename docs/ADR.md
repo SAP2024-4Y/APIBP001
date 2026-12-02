@@ -109,3 +109,186 @@ The seed dataset includes 5 faculty members, 10 courses, 10 students, 5 campus l
 ---
 
 *Word count: approximately 1,050 words across 10 sections.*
+
+---
+
+## Section 11: Error Catalogue
+
+This catalogue documents every error shape the API can return, the HTTP status code on the REST surface, and the equivalent GraphQL error structure.
+
+### Error Response Shape (REST)
+
+All REST errors are serialised by `GlobalExceptionHandler` as:
+
+```json
+{
+  "status": 404,
+  "error": "Not Found",
+  "message": "Student with id 99 not found",
+  "path": "/api/v1/students/99",
+  "timestamp": "2026-12-02T10:00:00"
+}
+```
+
+Fields are always present. `message` is human-readable; `path` reflects the request URI; `timestamp` is ISO-8601.
+
+### REST Error Table
+
+| HTTP Code | Trigger | `error` value | Thrown by |
+|-----------|---------|--------------|-----------|
+| **400** Bad Request | Invalid request body or missing required field | `Bad Request` | Spring validation (`@Valid`) |
+| **401** Unauthorized | Missing or invalid JWT Bearer token | `Unauthorized` | `HttpStatusEntryPoint` in `SecurityConfig` |
+| **404** Not Found | Resource with the given ID does not exist | `Not Found` | `ResourceNotFoundException` → `GlobalExceptionHandler` |
+| **409** Conflict | Duplicate e-mail on create, or overlapping schedule | `Conflict` | `ConflictException` → `GlobalExceptionHandler` |
+| **422** Unprocessable Entity | Business-rule violation not covered by 400/409 | `Unprocessable Entity` | Manual throw in service layer |
+| **429** Too Many Requests | Rate bucket exhausted (100 req/min per IP) | `Too Many Requests` | `RateLimitFilter` |
+| **500** Internal Server Error | Unexpected exception | `Internal Server Error` | Catch-all handler in `GlobalExceptionHandler` |
+
+### GraphQL Error Shape
+
+GraphQL always returns HTTP 200. Errors appear in the top-level `errors` array:
+
+```json
+{
+  "data": { "student": null },
+  "errors": [
+    {
+      "message": "Student with id 99 not found",
+      "locations": [{ "line": 2, "column": 3 }],
+      "path": ["student"],
+      "extensions": {
+        "classification": "NOT_FOUND"
+      }
+    }
+  ]
+}
+```
+
+Spring GraphQL maps `ResourceNotFoundException` → `NOT_FOUND`, `ConflictException` → `CONFLICT`, and uncaught exceptions → `INTERNAL_ERROR` via the default `DataFetcherExceptionResolverAdapter`.
+
+### Error Mapping Cross-Reference
+
+| Scenario | REST code | GraphQL `extensions.classification` |
+|----------|-----------|--------------------------------------|
+| Resource not found | 404 | `NOT_FOUND` |
+| Duplicate / conflict | 409 | `CONFLICT` |
+| Rate limit | 429 | N/A (REST-only filter) |
+| Auth failure | 401 | `UNAUTHORIZED` |
+| Validation failure | 400 | `BAD_REQUEST` |
+| Unexpected error | 500 | `INTERNAL_ERROR` |
+
+---
+
+## Section 12: REST vs GraphQL Payload Comparison
+
+This section compares the wire payloads for the same conceptual operation performed via REST and via GraphQL, demonstrating that both surfaces are served by the same service layer.
+
+### Example: Fetch a Student
+
+**REST — `GET /api/v1/students/1`** (requires `Authorization: Bearer <token>`)
+
+```json
+{
+  "id": 1,
+  "firstName": "Riya",
+  "lastName": "Sharma",
+  "email": "riya.sharma@student.edu",
+  "status": "ACTIVE",
+  "major": "Computer Science",
+  "enrollmentYear": 2023,
+  "legacyStudentCode": null,
+  "createdAt": "2026-01-01T08:00:00",
+  "updatedAt": "2026-01-01T08:00:00"
+}
+```
+
+**GraphQL — `POST /graphql`** (no auth required for the endpoint; auth delegated to resolver if needed)
+
+```graphql
+query {
+  student(id: "1") {
+    id
+    firstName
+    lastName
+    email
+    status
+    major
+    enrollmentYear
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "data": {
+    "student": {
+      "id": "1",
+      "firstName": "Riya",
+      "lastName": "Sharma",
+      "email": "riya.sharma@student.edu",
+      "status": "ACTIVE",
+      "major": "Computer Science",
+      "enrollmentYear": 2023
+    }
+  }
+}
+```
+
+### Key Differences
+
+| Dimension | REST | GraphQL |
+|-----------|------|---------|
+| **Transport** | `GET /api/v1/students/:id` | `POST /graphql` with JSON body |
+| **Auth** | `Authorization: Bearer` header required for all `/api/v1/**` | Endpoint is `permitAll`; individual resolvers may enforce auth |
+| **Field selection** | Server returns all fields | Client specifies exactly which fields to return |
+| **Error channel** | HTTP status code + `ErrorResponse` JSON body | HTTP 200 + `errors[]` array in response body |
+| **IDs** | Numeric `Long` (`1`) | String `ID` (`"1"`) |
+| **Pagination** | `GET /api/v1/students?after=cursor&limit=20` → `PageResponse<StudentDto>` | `students(after: "cursor", limit: 20)` → `StudentPage` |
+| **Envelope** | Flat JSON object | Wrapped in `{ "data": { ... } }` |
+| **Null on missing** | 404 error body | `null` in `data` + entry in `errors[]` |
+
+### Example: Cursor-Paginated List
+
+**REST — `GET /api/v1/students?limit=2`**
+
+```json
+{
+  "data": [ { "id": 1, ... }, { "id": 2, ... } ],
+  "next_cursor": "aWQ6Mg==",
+  "has_more": true,
+  "count": 2
+}
+```
+
+**GraphQL**
+
+```graphql
+query {
+  students(limit: 2) {
+    data { id firstName lastName }
+    nextCursor
+    hasMore
+    count
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "data": {
+    "students": {
+      "data": [ { "id": "1", ... }, { "id": "2", ... } ],
+      "nextCursor": "aWQ6Mg==",
+      "hasMore": true,
+      "count": 2
+    }
+  }
+}
+```
+
+Both surfaces share the same opaque base64 cursor and delegate to `StudentService.getStudents()`.
+
